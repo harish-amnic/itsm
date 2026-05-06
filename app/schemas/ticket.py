@@ -26,7 +26,7 @@ class TicketEventOut(BaseModel):
     event_type: str
     actor: str
     content: str | None
-    metadata: dict | None
+    event_metadata: dict | None
     created_at: datetime
 
     class Config:

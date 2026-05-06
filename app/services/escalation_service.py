@@ -41,7 +41,7 @@ async def escalate_ticket(
         event_type="escalated",
         actor="ai",
         content=context_note,
-        metadata={
+        event_metadata={
             "reason": reason,
             "assigned_agent_id": agent.id if agent else None,
             "assigned_agent_name": agent.name if agent else None,

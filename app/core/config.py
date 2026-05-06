@@ -13,9 +13,9 @@ class Settings(BaseSettings):
     # Redis
     REDIS_URL: str = "redis://localhost:6379/0"
 
-    # Anthropic
-    ANTHROPIC_API_KEY: str
-    AI_MODEL: str = "claude-opus-4-6"
+    # OpenAI
+    OPENAI_API_KEY: str
+    AI_MODEL: str = "gpt-4o"
     AI_MAX_TOKENS: int = 4096
 
     # CORS

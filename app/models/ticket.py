@@ -81,7 +81,7 @@ class TicketEvent(Base):
     event_type: Mapped[str] = mapped_column(String(100))
     actor: Mapped[str] = mapped_column(String(100))  # "ai", "agent:<id>", "system"
     content: Mapped[str | None] = mapped_column(Text)
-    metadata: Mapped[dict | None] = mapped_column(JSON)
+    event_metadata: Mapped[dict | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     ticket: Mapped["Ticket"] = relationship("Ticket", back_populates="events")

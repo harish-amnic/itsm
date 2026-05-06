@@ -1,9 +1,8 @@
 import json
-import anthropic
+from openai import OpenAI
 from app.core.config import settings
-from app.models.ticket import TicketCategory, TicketPriority
 
-client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+client = OpenAI(api_key=settings.OPENAI_API_KEY)
 
 CLASSIFICATION_SYSTEM_PROMPT = """You are an expert IT Service Management (ITSM) ticket classifier.
 Analyze the incoming support ticket and return a structured JSON classification.
@@ -39,24 +38,27 @@ Respond ONLY with valid JSON in this exact format:
 }"""
 
 
-async def classify_ticket(title: str, description: str) -> dict:
-    """Classify a ticket using Claude and return structured classification data."""
-    user_message = f"Title: {title}\n\nDescription: {description}"
-
-    response = client.messages.create(
-        model=settings.AI_MODEL,
-        max_tokens=1024,
-        system=CLASSIFICATION_SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_message}],
-    )
-
-    raw = response.content[0].text.strip()
-    # Strip markdown code blocks if present
+def _parse_json(raw: str) -> dict:
+    raw = raw.strip()
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):
             raw = raw[4:]
     return json.loads(raw.strip())
+
+
+async def classify_ticket(title: str, description: str) -> dict:
+    """Classify a ticket using GPT-4o and return structured classification data."""
+    response = client.chat.completions.create(
+        model=settings.AI_MODEL,
+        max_tokens=1024,
+        messages=[
+            {"role": "system", "content": CLASSIFICATION_SYSTEM_PROMPT},
+            {"role": "user", "content": f"Title: {title}\n\nDescription: {description}"},
+        ],
+        response_format={"type": "json_object"},
+    )
+    return json.loads(response.choices[0].message.content)
 
 
 async def suggest_resolution(
@@ -92,19 +94,16 @@ Category: {category}
 Relevant Knowledge Base Articles:
 {kb_context if kb_context else "No matching articles found."}"""
 
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=settings.AI_MODEL,
         max_tokens=2048,
-        system=system_prompt,
-        messages=[{"role": "user", "content": user_message}],
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_message},
+        ],
+        response_format={"type": "json_object"},
     )
-
-    raw = response.content[0].text.strip()
-    if raw.startswith("```"):
-        raw = raw.split("```")[1]
-        if raw.startswith("json"):
-            raw = raw[4:]
-    return json.loads(raw.strip())
+    return json.loads(response.choices[0].message.content)
 
 
 async def generate_escalation_context(ticket: dict, resolution_attempts: list[dict]) -> str:
@@ -114,7 +113,7 @@ async def generate_escalation_context(ticket: dict, resolution_attempts: list[di
         for i, a in enumerate(resolution_attempts)
     )
 
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=settings.AI_MODEL,
         max_tokens=1024,
         messages=[{
@@ -131,4 +130,4 @@ Auto-resolution attempts:
 Write a concise handoff note (under 200 words)."""
         }],
     )
-    return response.content[0].text.strip()
+    return response.choices[0].message.content.strip()

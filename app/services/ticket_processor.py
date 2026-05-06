@@ -52,7 +52,7 @@ async def process_ticket(db: AsyncSession, ticket: Ticket) -> Ticket:
         event_type="classified",
         actor="ai",
         content=f"Category: {ticket.ai_category}, Priority: {ticket.ai_priority}, Confidence: {ticket.ai_confidence:.2f}",
-        metadata=classification,
+        event_metadata=classification,
     ))
     ticket.status = TicketStatus.IN_PROGRESS
     await db.flush()
@@ -116,7 +116,7 @@ async def process_ticket(db: AsyncSession, ticket: Ticket) -> Ticket:
                 event_type="auto_resolved",
                 actor="ai",
                 content=ticket.resolution_notes,
-                metadata=resolution,
+                event_metadata=resolution,
             ))
             await db.flush()
             return ticket

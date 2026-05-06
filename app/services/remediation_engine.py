@@ -140,7 +140,7 @@ async def execute_workflow(
         event_type="workflow_executed",
         actor="system",
         content=f"Workflow '{template.name}' {'succeeded' if overall_success else 'failed'}",
-        metadata={"execution_id": execution.id, "step_count": len(step_results)},
+        event_metadata={"execution_id": execution.id, "step_count": len(step_results)},
     ))
 
     await db.flush()

@@ -1,12 +1,8 @@
-import json
-import anthropic
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.models.knowledge_base import KBArticle
-
-client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
 
 
 async def get_embedding(text: str) -> list[float]:
