@@ -1,3 +1,4 @@
+import asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,7 +13,7 @@ async def get_embedding(text: str) -> list[float]:
     try:
         import voyageai
         vo = voyageai.Client()
-        result = vo.embed([text], model="voyage-3")
+        result = await asyncio.to_thread(vo.embed, [text], model="voyage-3")
         return result.embeddings[0]
     except Exception:
         return []

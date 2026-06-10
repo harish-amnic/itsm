@@ -52,7 +52,7 @@ class Ticket(Base):
     category: Mapped[TicketCategory] = mapped_column(SAEnum(TicketCategory), default=TicketCategory.UNKNOWN)
 
     # AI classification
-    ai_category: Mapped[str | None] = mapped_column(String(100))
+    ai_category: Mapped[str | None] = mapped_column(String(100), index=True)
     ai_confidence: Mapped[float | None] = mapped_column(Float)
     ai_priority: Mapped[str | None] = mapped_column(String(50))
     ai_summary: Mapped[str | None] = mapped_column(Text)

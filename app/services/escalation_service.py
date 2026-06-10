@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,16 +20,17 @@ async def escalate_ticket(
     Assign a ticket to the best available human agent and update ticket status.
     Returns the assigned Agent or None if no agents are available.
     """
-    agent = await find_best_agent(db, ticket.ai_category or ticket.category.value)
-
-    # Generate AI-powered handoff context
-    context_note = await generate_escalation_context(
-        ticket={
-            "title": ticket.title,
-            "description": ticket.description,
-            "ai_category": ticket.ai_category,
-        },
-        resolution_attempts=resolution_attempts or [],
+    # Run agent lookup and context generation in parallel
+    agent, context_note = await asyncio.gather(
+        find_best_agent(db, ticket.ai_category or ticket.category.value),
+        generate_escalation_context(
+            ticket={
+                "title": ticket.title,
+                "description": ticket.description,
+                "ai_category": ticket.ai_category,
+            },
+            resolution_attempts=resolution_attempts or [],
+        ),
     )
 
     ticket.status = TicketStatus.ESCALATED

@@ -1,8 +1,8 @@
 import json
-from openai import OpenAI
+from openai import AsyncOpenAI
 from app.core.config import settings
 
-client = OpenAI(api_key=settings.OPENAI_API_KEY)
+client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
 
 CLASSIFICATION_SYSTEM_PROMPT = """You are an expert IT Service Management (ITSM) ticket classifier.
 Analyze the incoming support ticket and return a structured JSON classification.
@@ -49,7 +49,7 @@ def _parse_json(raw: str) -> dict:
 
 async def classify_ticket(title: str, description: str) -> dict:
     """Classify a ticket using GPT-4o and return structured classification data."""
-    response = client.chat.completions.create(
+    response = await client.chat.completions.create(
         model=settings.AI_MODEL,
         max_tokens=1024,
         messages=[
@@ -94,7 +94,7 @@ Category: {category}
 Relevant Knowledge Base Articles:
 {kb_context if kb_context else "No matching articles found."}"""
 
-    response = client.chat.completions.create(
+    response = await client.chat.completions.create(
         model=settings.AI_MODEL,
         max_tokens=2048,
         messages=[
@@ -113,7 +113,7 @@ async def generate_escalation_context(ticket: dict, resolution_attempts: list[di
         for i, a in enumerate(resolution_attempts)
     )
 
-    response = client.chat.completions.create(
+    response = await client.chat.completions.create(
         model=settings.AI_MODEL,
         max_tokens=1024,
         messages=[{

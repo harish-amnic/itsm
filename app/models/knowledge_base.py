@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import String, Text, Float, Integer, DateTime, JSON, Boolean
+from sqlalchemy import String, Text, Float, Integer, DateTime, JSON, Boolean, Index
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -7,6 +7,10 @@ from app.core.database import Base
 
 class KBArticle(Base):
     __tablename__ = "kb_articles"
+    __table_args__ = (
+        # Composite index for the two most common query patterns
+        Index("ix_kb_articles_category_active", "category", "is_active"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     title: Mapped[str] = mapped_column(String(500))
